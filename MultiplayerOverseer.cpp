@@ -8,16 +8,16 @@ using namespace std;
 #include <algorithm>
 
 MultiplayerOverseer::MultiplayerOverseer() {
-    int choice =0;
+    int numGames =0;
     while (true) {
-        choice = 0;
+        numGames = 0;
         cout << "How many people are playing? ";
         try {
-            cin>>choice;
+            cin>>numGames;
             if (cin.fail()) {
                 throw invalid_argument("");
             };
-            if (choice>5 || choice<1) {
+            if (numGames>5 || numGames<1) {
                 throw invalid_argument("");
             }
             break;
@@ -33,21 +33,6 @@ MultiplayerOverseer::MultiplayerOverseer() {
             cin.ignore(1000, '\n');
         }
     };
-    setupGames(choice);
-    m_games[0].displayRules();
-    runCompetition();
-};
-MultiplayerOverseer::~MultiplayerOverseer() {
-    m_games.clear();
-};
-vector<string> MultiplayerOverseer::getPlayers() {
-    vector<string> players;
-    for (PDGameV2 player : m_games) {
-        players.push_back(player.getName());
-    }
-    return players;
-};
-void MultiplayerOverseer::setupGames(int numGames) {
     int aplaycount = 1;
     string name;
     cin.ignore(1000, '\n');
@@ -61,10 +46,10 @@ void MultiplayerOverseer::setupGames(int numGames) {
         }
         m_games.emplace_back(name);
     }
+    m_games[0].displayRules();
 
-};
-void MultiplayerOverseer::runCompetition() {
-    while (!m_gameOver) {
+
+     while (!m_gameOver) {
         for (PDGameV2 &player : m_games) {
             cout<<player.getName()<<" (Score:"<<player.getGameScore()<<") - TURN "<<to_string(player.getTurnCount()+1)<<endl;
             player.playGame();
@@ -83,7 +68,12 @@ void MultiplayerOverseer::runCompetition() {
         a--;
     }
         cout<<"Congratulations! "<<winners<<"you win with a score of "<<m_games.back().getGameScore()<<endl;
+
 };
+MultiplayerOverseer::~MultiplayerOverseer() {
+    m_games.clear();
+};
+
 void MultiplayerOverseer::printScoreboard() {
     string scoreboard;
     for (PDGameV2 &player : m_games) {
